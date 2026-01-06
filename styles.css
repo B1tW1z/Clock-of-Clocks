@@ -1,0 +1,494 @@
+:root {
+  --field-gap: 2rem;
+
+  --cell-size: 3rem;
+  --cell-border-size: max(calc(var(--cell-size) / 16), 1.5px);
+  --cell-background-color: oklch(20% 0 0);
+  --cell-border-color: oklch(30% 0 0);
+
+  --hand-color: oklch(94.75% 0.1916 119.15);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: oklch(0% 0 0);
+}
+
+#app {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.clock {
+  display: flex;
+  gap: var(--field-gap);
+}
+
+.clock>.pair {
+  display: flex;
+  gap: 0.125rem;
+}
+
+.digit {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  gap: 0.125rem;
+}
+
+.cell {
+  height: var(--cell-size);
+  width: var(--cell-size);
+  position: relative;
+  background-color: var(--cell-background-color);
+  border: var(--cell-border-size) solid var(--cell-border-color);
+  border-radius: 1000px;
+}
+
+.cell>.hand {
+  width: 50%;
+  height: var(--cell-border-size);
+  background-color: var(--hand-color);
+  position: absolute;
+  transform-origin: center left;
+  top: 50%;
+  left: 50%;
+  translate: 0% -50%;
+  rotate: 135deg;
+  transition: rotate 250ms;
+}
+
+.cell>.dot {
+  width: var(--cell-border-size);
+  height: var(--cell-border-size);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  background-color: var(--hand-color);
+  border-radius: 1000px;
+}
+
+@media (max-width: 1440px) {
+  :root {
+    --cell-size: 2rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --field-gap: 1rem;
+
+    --cell-size: 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --field-gap: 0.5rem;
+
+    --cell-size: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --cell-size: 0.75rem;
+  }
+}
+
+/* Controls */
+.controls {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: center;
+  z-index: 10;
+  width: 90%;
+  max-width: 400px;
+}
+
+.mode-controls,
+.action-controls,
+.time-inputs {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  background-color: oklch(25% 0 0);
+  border: 1px solid oklch(35% 0 0);
+  color: oklch(90% 0 0);
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.btn:hover {
+  background-color: oklch(35% 0 0);
+}
+
+.btn.active {
+  background-color: var(--hand-color);
+  color: oklch(10% 0 0);
+  border-color: var(--hand-color);
+}
+
+.toggle-btn {
+  font-weight: bold;
+  background-color: var(--hand-color);
+  color: oklch(10% 0 0);
+  border-color: var(--hand-color);
+  min-width: 80px;
+}
+
+/* Visibility based on mode */
+[data-mode="CLOCK"] .action-controls,
+[data-mode="CLOCK"] .time-inputs {
+  display: none;
+}
+
+/* Inputs styling */
+.time-input {
+  background-color: oklch(20% 0 0);
+  border: 1px solid oklch(30% 0 0);
+  color: oklch(90% 0 0);
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  width: 80px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.time-input:focus {
+  outline: none;
+  border-color: var(--hand-color);
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.input-group label {
+  font-size: 0.75rem;
+  color: oklch(70% 0 0);
+}
+
+.time-input.mini {
+  width: 60px;
+}
+
+.pomo-inputs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.pomodoro-settings-container {
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.profile-select {
+  background-color: oklch(20% 0 0);
+  border: 1px solid oklch(30% 0 0);
+  color: oklch(90% 0 0);
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  min-width: 150px;
+}
+
+.profile-select:focus {
+  outline: none;
+  border-color: var(--hand-color);
+}
+
+.custom-inputs {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Profile Buttons */
+.pomodoro-profiles {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.profile-btn {
+  background-color: oklch(25% 0 0);
+  border: 1px solid oklch(35% 0 0);
+}
+
+.profile-btn:hover {
+  background-color: oklch(30% 0 0);
+  border-color: var(--hand-color);
+}
+
+.custom-btn {
+  border-style: dashed;
+}
+
+/* Timer Input Container */
+.timer-input-container {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.timer-input-container span {
+  color: oklch(60% 0 0);
+  font-size: 0.85rem;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: oklch(0% 0 0 / 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.modal {
+  background-color: oklch(15% 0 0);
+  border: 1px solid oklch(25% 0 0);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  min-width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.modal-title {
+  color: oklch(90% 0 0);
+  font-size: 1.1rem;
+  text-align: center;
+  margin: 0;
+}
+
+.modal-inputs {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.cancel-btn {
+  background-color: oklch(20% 0 0);
+  color: oklch(70% 0 0);
+}
+
+/* Session Counter */
+.session-counter {
+  position: fixed;
+  top: 1.5rem;
+  left: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  z-index: 50;
+  color: oklch(50% 0 0);
+}
+
+.session-count {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: var(--hand-color);
+  line-height: 1;
+}
+
+.session-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Settings Menu (Hamburger) */
+.settings-menu {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 50;
+}
+
+.hamburger-btn {
+  background-color: oklch(20% 0 0 / 0.8);
+  border: 1px solid oklch(30% 0 0);
+  color: oklch(80% 0 0);
+  font-size: 1.5rem;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s;
+  backdrop-filter: blur(5px);
+}
+
+.hamburger-btn:hover {
+  background-color: oklch(30% 0 0);
+  border-color: var(--hand-color);
+}
+
+.settings-panel {
+  position: absolute;
+  bottom: 0;
+  right: 4rem;
+  /* to the left of button */
+  /* Or bottom: 100% relative to container? Container is fixed top-right. */
+  /* User asked for "open upward". If button is top-right, upward goes off screen. */
+  /* Perhaps user meant the CONTROLS panel options? Or just "smooth fashion" */
+  /* "options like in second screenshot open upward". The second screenshot showed Profile Buttons. */
+  /* Wait, "options like in second screenshot" might be referring to the profile dropdown? */
+  /* But I replaced the dropdown with buttons. */
+  /* If "Settings Panel" -> it's top right. Opening upward is impossible. */
+  /* Maybe user meant the SETTINGS BUTTON should be at bottom? no user said "top left keep count... remove border... also top right settings?" */
+
+  /* Re-reading request: "options like in second screenshot open upward" */
+  /* The second screenshot shows... actually the second screenshot from USER was the standard controls with "Clock/Timer/Pomodoro" visible. */
+  /* If the user means the Custom Popup? That centered. */
+
+  /* Let's assume the user confusingly meant "animate upwards" or maybe the hamburger should be bottom right? */
+  /* "on top left keep a count... remove border... settings menu..." */
+
+  /* Let's stick to Top Right for Settings as per standard, but maybe "slide down" is better? */
+  /* Or maybe they want the settings menu at the BOTTOM to open UPWARD? */
+  /* User said "open upward". If it's fixed bottom, it opens upward. */
+  /* Let's move hamburger to BOTTOM RIGHT then? */
+  /* But user said "top left keep a count". They didn't explicitly say "settings bottom right". */
+  /* But "open upward" implies being at the bottom. */
+  /* Let's try placing settings menu BOTTOM RIGHT. */
+
+  bottom: 2rem;
+  right: 2rem;
+  top: auto;
+}
+
+.settings-menu {
+  top: auto;
+  bottom: 2rem;
+  right: 2rem;
+}
+
+.settings-panel {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  margin-bottom: 1rem;
+  background-color: oklch(15% 0 0 / 0.95);
+  border: 1px solid oklch(25% 0 0);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 180px;
+  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: bottom right;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.settings-panel label {
+  color: oklch(70% 0 0);
+  font-size: 0.85rem;
+}
+
+.color-picker {
+  width: 100%;
+  height: 2.5rem;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+/* Time Row (H:M:S inputs) */
+.time-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.time-group label {
+  color: oklch(70% 0 0);
+  font-size: 0.85rem;
+}
+
+.time-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.time-row span {
+  color: oklch(60% 0 0);
+  font-size: 0.75rem;
+}
+
+.setting-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
